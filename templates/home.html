@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}首页 | 校园二手交易平台数据库系统{% endblock %}
+
+{% block content %}
+<section class="hero-card" style="display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 30px; background: #fff; border-radius: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+  <!-- 左侧：标题 + 按钮 -->
+  <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;">
+    <span class="eyebrow" style="font-size: 1.3rem; font-weight: 600; color: #c86e28;">平台数据总览</span>
+    <div class="hero-actions" style="display: flex; gap: 16px;">
+      <a class="button primary" href="{{ url_for('items') }}" style="background-color: #e68939; color: #fff; border: none; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-size: 1.1rem;">查看商品页</a>
+      <a class="button primary" href="{{ url_for('queries') }}" style="background-color: #e68939; color: #fff; border: none; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-size: 1.1rem;">进入查询中心</a>
+    </div>
+  </div>
+
+  <!-- 右侧：数据卡片网格 -->
+  <div class="hero-stats" style="flex: 1.5; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">用户总数</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary.users }} 人</strong>
+    </div>
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">商品总数</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary["items"] }} 件</strong>
+    </div>
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">订单总数</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary.orders }} 笔</strong>
+    </div>
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">未售商品</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary.unsold }} 件</strong>
+    </div>
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">已售商品</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary.sold }} 件</strong>
+    </div>
+    <div class="stat-card" style="background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px;">
+      <span style="font-size: 1rem; color: #6b7280;">视图数量</span>
+      <strong style="display: block; font-size: 2.5rem; color: #1f2937; margin-top: 8px;">{{ summary.views }} 个</strong>
+    </div>
+  </div>
+</section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>数据库重置</h2>
+        <p>管理员可以在演示后将数据库恢复到初始状态。</p>
+      </div>
+      <span class="pill {{ 'admin' if current_role == 'admin' else 'viewer' }}">
+        {{ '管理员模式' if current_role == 'admin' else '访客模式' }}
+      </span>
+    </div>
+    <form action="{{ url_for('reset_database') }}" method="post">
+      <button class="button danger" type="submit" {% if current_role != 'admin' %}disabled{% endif %}>
+        重置数据库为初始状态
+      </button>
+    </form>
+  </section>
+{% endblock %}

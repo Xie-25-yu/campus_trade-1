@@ -1,0 +1,52 @@
+{% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          {% if columns %}
+            {% for column in columns %}
+              <th>{{ column }}</th>
+            {% endfor %}
+          {% else %}
+            {% for column in rows[0].keys() %}
+              <th>{{ column }}</th>
+            {% endfor %}
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% if columns %}
+              {% for column in columns %}
+                <td>
+                  {% if column == 'status' %}
+                    <span class="status-pill {{ 'sold' if row[column] == 1 else 'unsold' }}">
+                      {{ '已售出' if row[column] == 1 else '未售出' }}
+                    </span>
+                  {% else %}
+                    {{ row[column] }}
+                  {% endif %}
+                </td>
+              {% endfor %}
+            {% else %}
+              {% for column, value in row.items() %}
+                <td>
+                  {% if column == 'status' %}
+                    <span class="status-pill {{ 'sold' if value == 1 else 'unsold' }}">
+                      {{ '已售出' if value == 1 else '未售出' }}
+                    </span>
+                  {% else %}
+                    {{ value }}
+                  {% endif %}
+                </td>
+              {% endfor %}
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="empty-state">当前没有可展示的数据。</p>
+{% endif %}

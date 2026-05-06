@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}商品列表 | 校园二手交易平台数据库系统{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h1>商品列表页面</h1>
+      </div>
+    </div>
+    {% set columns = ['item_id', 'item_name', 'category', 'price', 'status', 'seller_id'] %}
+    {% include "partials/table.html" %}
+  </section>
+
+<section class="card-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 20px 0;">
+    <article class="panel" style="background: #fdf9f3; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h2 style="font-size: 1.2rem; color: #2c4a3b; margin:0 0 4px 0; white-space: nowrap;">新增商品</h2>
+        <p style="font-size: 0.9rem; color: #557064; margin:0;">插入一个自定义新商品，状态默认写入为未售出。</p>
+      </div>
+      <form class="form-grid" action="{{ url_for('add_item') }}" method="post" style="display: flex; flex-direction: column; gap: 14px;">
+        <label style="font-size: 0.95rem; color: #333;">商品编号<input name="item_id" value="{{ next_item_id }}" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;"></label>
+        <label style="font-size: 0.95rem; color: #333;">商品名称<input name="item_name" placeholder="例如：NotebookStand" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;"></label>
+        <label style="font-size: 0.95rem; color: #333;">商品类别<input name="category" placeholder="例如：Electronics" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;"></label>
+        <label style="font-size: 0.95rem; color: #333;">商品价格<input name="price" type="number" min="0" step="0.01" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;"></label>
+        <label style="font-size: 0.95rem; color: #333;">卖家编号<select name="seller_id" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;">{% for user in users %}<option value="{{ user.user_id }}">{{ user.user_id }} / {{ user.user_name }}</option>{% endfor %}</select></label>
+        <button class="button primary" type="submit" {% if current_role != 'admin' %}disabled{% endif %} style="padding:10px; border:none; border-radius:8px; background:#e68939; color:white; margin-top:6px;">写入数据库</button>
+      </form>
+    </article>
+
+    <article class="panel" style="background: #fdf9f3; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h2 style="font-size: 1.2rem; color: #2c4a3b; margin:0 0 4px 0; white-space: nowrap;">修改商品价格</h2>
+        <p style="font-size: 0.9rem; color: #557064; margin:0;">直接更新数据库中的价格字段，刷新后可见结果。</p>
+      </div>
+      <form class="form-grid" action="{{ url_for('update_price') }}" method="post" style="display: flex; flex-direction: column; gap: 14px;">
+        <label style="font-size: 0.95rem; color: #333;">选择商品<select name="item_id" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;">{% for item in items %}<option value="{{ item.item_id }}">{{ item.item_id }} / {{ item.item_name }}</option>{% endfor %}</select></label>
+        <label style="font-size: 0.95rem; color: #333;">新价格<input name="new_price" type="number" min="0" step="0.01" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;"></label>
+        <button class="button primary" type="submit" {% if current_role != 'admin' %}disabled{% endif %} style="padding:10px; border:none; border-radius:8px; background:#e68939; color:white; margin-top:6px;">更新价格</button>
+      </form>
+    </article>
+
+    <article class="panel" style="background: #fdf9f3; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);">
+      <div class="panel-header" style="margin-bottom: 20px;">
+        <h2 style="font-size: 1.2rem; color: #2c4a3b; margin:0 0 4px 0; white-space: nowrap;">删除未售商品</h2>
+        <p style="font-size: 0.9rem; color: #557064; margin:0;">仅允许删除未售出商品，已成交商品不会被删除。</p>
+      </div>
+      <form class="form-grid" action="{{ url_for('delete_item') }}" method="post" style="display: flex; flex-direction: column; gap: 14px;">
+        <label style="font-size: 0.95rem; color: #333;">选择未售商品<select name="item_id" required style="width:100%; padding: 8px 10px; border:1px solid #ddd; border-radius:8px; margin-top:4px;">{% for item in unsold_items %}<option value="{{ item.item_id }}">{{ item.item_id }} / {{ item.item_name }}</option>{% endfor %}</select></label>
+        <button class="button danger" type="submit" {% if current_role != 'admin' %}disabled{% endif %} style="padding:10px; border:none; border-radius:8px; background:#b85448; color:white; margin-top:6px;">删除商品</button>
+      </form>
+    </article>
+</section>
+{% endblock %}

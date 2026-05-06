@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}校园二手交易平台数据库系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0 20px; height: 70px; background: #fdf9f3; border-bottom: 1px solid #e8e0d6;">
+        <!-- 左侧标题 -->
+        <div class="brand-block">
+          <a class="brand" href="{{ url_for('home') }}" style="font-size: 1.6rem; font-weight: 600; color: #333; text-decoration: none;">校园二手交易平台数据库系统</a>
+        </div>
+
+        <!-- 中间导航（自动居中） -->
+        <nav class="main-nav" style="display: flex; gap: 36px;">
+          <a href="{{ url_for('home') }}" style="color: #333; text-decoration: none; font-size: 1.1rem;">首页</a>
+          <a href="{{ url_for('users') }}" style="color: #333; text-decoration: none; font-size: 1.1rem;">用户列表</a>
+          <a href="{{ url_for('items') }}" style="color: #333; text-decoration: none; font-size: 1.1rem;">商品列表</a>
+          <a href="{{ url_for('orders') }}" style="color: #333; text-decoration: none; font-size: 1.1rem;">订单列表</a>
+          <a href="{{ url_for('queries') }}" style="color: #333; text-decoration: none; font-size: 1.1rem;">查询中心</a>
+        </nav>
+
+        <!-- 右侧身份选择 -->
+        <div class="header-actions">
+          <form action="{{ url_for('set_role') }}" method="post" class="role-form" id="role-form" data-current-role="{{ current_role }}" style="display: flex; align-items: center; gap: 8px;">
+            <label for="role" style="color: #333; font-size: 1rem;">当前身份</label>
+            <select name="role" id="role" onchange="handleRoleChange()" style="padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 1rem;">
+              <option value="viewer" {% if current_role == 'viewer' %}selected{% endif %}>访客</option>
+              <option value="admin" {% if current_role == 'admin' %}selected{% endif %}>管理员</option>
+            </select>
+            <input type="hidden" name="admin_password" id="admin-password">
+          </form>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-list">
+            {% for category, message in messages %}
+              <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      <main class="main-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    <script>
+      function handleRoleChange() {
+        const roleForm = document.getElementById("role-form");
+        const roleSelect = document.getElementById("role");
+        const passwordInput = document.getElementById("admin-password");
+        if (!roleForm || !roleSelect || !passwordInput) {
+          return;
+        }
+
+        const currentRole = roleForm.dataset.currentRole || "viewer";
+        const nextRole = roleSelect.value;
+
+        if (nextRole === currentRole) {
+          return;
+        }
+
+        if (nextRole === "admin") {
+          const password = window.prompt("请输入管理员密码：", "");
+          if (password === null) {
+            roleSelect.value = currentRole;
+            return;
+          }
+
+          if (!password.trim()) {
+            window.alert("请输入管理员密码。");
+            roleSelect.value = currentRole;
+            return;
+          }
+
+          passwordInput.value = password;
+        } else {
+          passwordInput.value = "";
+        }
+
+        roleForm.submit();
+      }
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

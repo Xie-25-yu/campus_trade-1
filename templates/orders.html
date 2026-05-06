@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}订单列表 | 校园二手交易平台数据库系统{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h1>订单列表页面</h1>
+      </div>
+    </div>
+    {% set columns = ['order_id', 'item_id', 'item_name', 'buyer_id', 'buyer_name', 'order_date'] %}
+    {% include "partials/table.html" %}
+  </section>
+
+  <section class="two-column">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>购买商品事务</h2>
+        <p>提交订单后，数据库会自动把对应商品状态更新为已售出。</p>
+      </div>
+      <form class="form-grid" action="{{ url_for('buy_item') }}" method="post">
+        <label>订单编号<input name="order_id" value="{{ next_order_id }}" required></label>
+        <label>选择商品
+          <select name="item_id" required>
+            {% for item in unsold_items %}
+              <option value="{{ item.item_id }}">{{ item.item_id }} / {{ item.item_name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>买家编号
+          <select name="buyer_id" required>
+            {% for user in users %}
+              <option value="{{ user.user_id }}">{{ user.user_id }} / {{ user.user_name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>下单日期<input name="order_date" type="date" required></label>
+        <button class="button primary" type="submit" {% if current_role != 'admin' %}disabled{% endif %}>提交购买事务</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>说明</h2>
+      </div>
+      <ul class="text-list">
+        <li>每个商品在表中最多只能出现一次。</li>
+        <li>已售商品不能再次购买，数据库会直接拒绝第二次插入。</li>
+        <li>访客模式下只允许查看订单，不允许写入事务。</li>
+      </ul>
+    </article>
+  </section>
+{% endblock %}

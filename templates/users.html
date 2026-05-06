@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}用户列表 | 校园二手交易平台数据库系统{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h1>用户列表页面</h1>
+      </div>
+    </div>
+    {% set columns = ['user_id', 'user_name', 'phone', 'published_items'] %}
+    {% include "partials/table.html" %}
+  </section>
+{% endblock %}
